@@ -1,4 +1,4 @@
-FROM php:8-apache
+FROM php:8.4-apache
 
 WORKDIR /var/www/html
 
@@ -58,6 +58,7 @@ COPY . /var/www/html
 RUN chown -R www-data:www-data /var/www && \
     mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" && \
     sed -i -e "s/expose_php = On/expose_php = Off/" "$PHP_INI_DIR/php.ini" && \
+    printf "session.upload_progress.enabled = 0\n" > "$PHP_INI_DIR/conf.d/zz-security.ini" && \
     cd /var/www/html && \
     npm install && \
     composer install --no-dev --no-ansi --optimize-autoloader && \

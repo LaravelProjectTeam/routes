@@ -13,6 +13,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Validation\Rule;
 
 class AdminRouteController extends Controller
 {
@@ -59,12 +60,22 @@ class AdminRouteController extends Controller
         }
 
         $validated = $request->validate([
-            'from_town_id' => 'required|unique_with:roads,to_town_id|not_in:'. $request['to_town_id'],
-            'to_town_id' => 'required|unique_with:roads,from_town_id|not_in:' . $request['from_town_id'],
+            'from_town_id' => [
+                'required',
+                Rule::unique('roads', 'from_town_id')->where('to_town_id', $request['to_town_id']),
+                'not_in:' . $request['to_town_id'],
+            ],
+            'to_town_id' => [
+                'required',
+                Rule::unique('roads', 'to_town_id')->where('from_town_id', $request['from_town_id']),
+                'not_in:' . $request['from_town_id'],
+            ],
             'max_speed_in_km_per_hour' => 'required|integer|between:0,500',
             'distance_in_km' => 'required|integer',
             'road_type' => 'required|integer',
         ], [
+            'from_town_id.unique' => __('validation.unique_with'),
+            'to_town_id.unique' => __('validation.unique_with'),
             'from_town_id.not_in' => 'Началната и крайната дестинация не могат да съвпадат.',
             'to_town_id.not_in' => 'Началната и крайната дестинация не могат да съвпадат.',
         ]);
